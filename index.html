@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Buku NILAM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tenang, jelas, mesra murid — minimalis
+   IDEA: kad katalog perpustakaan yang diisi langkah demi langkah
+   PICTURE: borang itu sendiri, satu lajur, dengan penunjuk langkah
+   COLOUR and TYPE: putih + dakwat hitam + satu biru; Lexend
+   LAYOUT: satu lajur 720px, langkah di atas, butang di bawah */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--ink:light-dark(#16181d,#eef0f4);--mute:light-dark(#646a76,#a2a8b4);--line:light-dark(#e3e5ea,#2a2e37);--soft:light-dark(#f5f6f8,#181b22);--ac:light-dark(#2457e6,#86a6ff);--acInk:light-dark(#fff,#0c1020);--ok:light-dark(#137a43,#5fd39a);--bad:light-dark(#b4261a,#ff8a7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 64px}
+header h1{font-size:clamp(30px,5vw,42px);line-height:1.05;margin:0 0 6px;font-weight:700;text-wrap:balance}
+header p{margin:0;color:var(--mute)}
+.steps{display:flex;gap:6px;margin:28px 0 32px;padding:0;list-style:none}
+.steps li{flex:1;font-size:13px;color:var(--mute);border-top:3px solid var(--line);padding-top:8px}
+.steps li.on{color:var(--ink);border-color:var(--ac);font-weight:600}
+.steps li.done{border-color:var(--ink)}
+section{display:none}section.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){section.on{animation:none}}
+h2{font-size:24px;line-height:1.2;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 24px;font-size:15px}
+.f{margin-bottom:20px}
+label,.lab{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;min-height:46px}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 35%,transparent);border-color:var(--ac);outline-offset:1px}
+input[readonly]{background:var(--soft);color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:inherit;font-size:15px;padding:9px 16px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.checks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.checks label{display:flex;gap:10px;align-items:center;font-weight:400;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;cursor:pointer;margin:0}
+.checks input{width:20px;height:20px;min-height:0;accent-color:var(--ac);flex:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;align-items:center}
+.btn{font:inherit;font-size:16px;font-weight:600;min-height:48px;padding:10px 22px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--acInk)}
+.btn.ghost{border-color:transparent;color:var(--mute)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.sp{flex:1}
+.prompt{margin-top:24px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);display:none}
+.prompt.on{display:block}
+.prompt .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1.5px solid var(--line);font-size:14px;font-weight:600}
+.prompt pre{margin:0;padding:14px;white-space:pre-wrap;font:14px/1.6 Lexend,system-ui,sans-serif;max-height:340px;overflow:auto}
+.sm{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:6px 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.guide{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:8px}
+.guide b{display:block;margin-bottom:4px}
+.guide ol{margin:0;padding-left:20px}
+.guide .eg{color:var(--mute);margin-top:6px;font-style:italic}
+.count{font-size:13px;margin-top:6px;font-weight:600;color:var(--bad)}
+.count.ok{color:var(--ok)}
+.err{color:var(--bad);font-size:14px;margin-top:12px;min-height:1em}
+.card{border:1.5px solid var(--ink);border-radius:14px;overflow:hidden}
+.card .top{padding:18px 20px;border-bottom:1.5px solid var(--line)}
+.card .top small{color:var(--mute);font-size:13px}
+.card .top h3{margin:2px 0 0;font-size:24px;line-height:1.2}
+.card dl{margin:0;display:grid;grid-template-columns:9em minmax(0,1fr)}
+.card dt,.card dd{margin:0;padding:10px 20px;border-bottom:1px solid var(--line);font-size:15px}
+.card dt{color:var(--mute)}
+.card dd{overflow-wrap:anywhere}
+.card dl>:nth-last-child(-n+2){border-bottom:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+@media(max-width:600px){.row,.checks{grid-template-columns:minmax(0,1fr)}.steps li{font-size:0;padding-top:0;border-top-width:4px}.card dl{grid-template-columns:minmax(0,1fr)}.card dt{padding-bottom:0;border:0}.card dd{padding-top:2px}.btn{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Studio Buku NILAM</h1>
+  <p>Cipta buku digital, perbaiki ceritanya, kemudian isi rekod NILAM untuk AINS.</p>
+</header>
+
+<ol class="steps" id="steps">
+  <li>1 · Cipta bahan</li><li>2 · Penambahbaikan</li><li>3 · Data NILAM</li><li>4 · Siap</li>
+</ol>
+
+<!-- LANGKAH 1 -->
+<section id="s1" class="on">
+  <h2>Cipta bahan bacaan</h2>
+  <p class="sub">Isi butiran buku kamu. Kemudian tekan <b>Jana prompt</b> dan salin prompt ke alat AI untuk menghasilkan gambar.</p>
+
+  <div class="f"><label for="tajuk">Tajuk buku</label>
+    <input id="tajuk" placeholder="Contoh: Sang Kancil dan Buaya" maxlength="80"></div>
+
+  <div class="f"><label for="tema">Tema</label>
+    <select id="tema"></select>
+    <input id="temaLain" placeholder="Tulis tema kamu" style="margin-top:8px;display:none" maxlength="50"></div>
+
+  <div class="f"><span class="lab">Jenis buku</span>
+    <div class="chips" id="jenis" data-v="Fiksyen"><button type="button" data-v="Fiksyen" aria-pressed="true">Fiksyen</button><button type="button" data-v="Bukan Fiksyen" aria-pressed="false">Bukan Fiksyen</button></div></div>
+
+  <div class="f"><span class="lab">Bahasa</span>
+    <div class="chips" id="bahasa" data-v="Bahasa Melayu"><button type="button" data-v="Bahasa Melayu" aria-pressed="true">Bahasa Melayu</button><button type="button" data-v="Jawi" aria-pressed="false">Jawi</button><button type="button" data-v="Bahasa Inggeris" aria-pressed="false">Bahasa Inggeris</button></div></div>
+
+  <div class="f"><label for="jcerita">Jenis cerita</label>
+    <select id="jcerita"></select></div>
+
+  <div class="f"><label for="watak">Watak utama / subjek <span style="font-weight:400;color:var(--mute)">(pilihan)</span></label>
+    <input id="watak" placeholder="Contoh: seekor arnab bernama Comel" maxlength="80"></div>
+
+  <div class="row">
+    <div class="f"><label for="penulis">Penulis</label><input id="penulis" placeholder="Nama penuh kamu" maxlength="60"></div>
+    <div class="f"><label for="tahun">Tahun terbit</label><input id="tahun" type="number" inputmode="numeric" min="2000" max="2100"></div>
+  </div>
+  <div class="row">
+    <div class="f"><label for="penerbit">Penerbit</label><input id="penerbit" value="ChemPriS" readonly></div>
+    <div class="f"><label for="ms">Bilangan muka surat</label>
+      <select id="ms"><option>4</option><option selected>6</option><option>8</option><option>10</option></select></div>
+  </div>
+
+  <p class="err" id="e1"></p>
+  <div class="bar"><button class="btn pri" id="gen1">Jana prompt</button></div>
+
+  <div class="prompt" id="p1box"><div class="ph">Prompt untuk jana gambar <button class="sm" data-copy="p1">Salin</button></div><pre id="p1"></pre></div>
+  <div class="bar" id="n1bar" style="display:none"><span class="sp"></span><button class="btn pri" data-go="2">Seterusnya: Penambahbaikan →</button></div>
+</section>
+
+<!-- LANGKAH 2 -->
+<section id="s2">
+  <h2>Penambahbaikan cerita</h2>
+  <p class="sub">Baca semula buku yang terhasil. Apa yang boleh dijadikan lebih baik? Pilih satu atau lebih.</p>
+  <div class="f checks" id="baiki"></div>
+  <div class="f"><label for="baikiLain">Cadangan saya sendiri <span style="font-weight:400;color:var(--mute)">(pilihan)</span></label>
+    <textarea id="baikiLain" placeholder="Contoh: Tambah adegan Comel menolong kawannya di sungai." maxlength="400" style="min-height:90px"></textarea></div>
+  <p class="err" id="e2"></p>
+  <div class="bar"><button class="btn ghost" data-go="1">← Kembali</button><span class="sp"></span><button class="btn pri" id="gen2">Jana prompt baharu</button></div>
+  <div class="prompt" id="p2box"><div class="ph">Prompt penambahbaikan <button class="sm" data-copy="p2">Salin</button></div><pre id="p2"></pre></div>
+  <div class="bar" id="n2bar" style="display:none"><span class="sp"></span><button class="btn pri" data-go="3">Seterusnya: Data NILAM →</button></div>
+</section>
+
+<!-- LANGKAH 3 -->
+<section id="s3">
+  <h2>Data NILAM untuk AINS</h2>
+  <p class="sub">Semak butiran. Ruangan ini sama seperti yang perlu diisi dalam AINS.</p>
+  <div class="f"><label for="aTajuk">Tajuk</label><input id="aTajuk" maxlength="80"></div>
+  <div class="row">
+    <div class="f"><label for="aMs">Muka surat</label><input id="aMs" type="number" inputmode="numeric" min="1" max="500"></div>
+    <div class="f"><label for="aTahun">Tahun terbit</label><input id="aTahun" type="number" inputmode="numeric" min="2000" max="2100"></div>
+  </div>
+  <div class="f"><label for="aPenulis">Penulis</label><input id="aPenulis" maxlength="60"></div>
+  <div class="row">
+    <div class="f"><label for="aKat">Kategori</label><select id="aKat"><option>Fiksyen</option><option>Bukan Fiksyen</option></select></div>
+    <div class="f"><label for="aBahasa">Bahasa</label><select id="aBahasa"><option>Bahasa Melayu</option><option>Jawi</option><option>Bahasa Inggeris</option></select></div>
+  </div>
+
+  <div class="f"><label for="rumusan">Rumusan</label>
+    <div class="guide"><b>Cara menulis rumusan (lebih 20 patah perkataan)</b>
+      <ol><li>Siapa watak utama? <i>(atau apa topik buku)</i></li><li>Di mana dan bila cerita berlaku?</li><li>Apa masalah atau peristiwa utama?</li><li>Bagaimana cerita berakhir?</li></ol>
+      <div class="eg" id="egR"></div></div>
+    <textarea id="rumusan"></textarea>
+    <div class="count" id="cR">0 patah perkataan · perlu lebih 20</div></div>
+
+  <div class="f"><label for="pengajaran">Pengajaran</label>
+    <div class="guide"><b>Cara menulis pengajaran (lebih 10 patah perkataan)</b>
+      Mulakan dengan <b style="display:inline">“Kita hendaklah…”</b> atau <b style="display:inline">“Kita mestilah…”</b>, kemudian sambung dengan <b style="display:inline">“supaya…”</b> atau <b style="display:inline">“agar…”</b>.
+      <div class="eg" id="egP"></div></div>
+    <textarea id="pengajaran" style="min-height:90px"></textarea>
+    <div class="count" id="cP">0 patah perkataan · perlu lebih 10</div></div>
+
+  <p class="err" id="e3"></p>
+  <div class="bar"><button class="btn ghost" data-go="2">← Kembali</button><span class="sp"></span><button class="btn pri" id="siap">Siap ✓</button></div>
+</section>
+
+<!-- LANGKAH 4 -->
+<section id="s4">
+  <h2>Tahniah, rekod NILAM kamu siap!</h2>
+  <p class="sub">Muat turun atau salin rekod ini, kemudian log masuk DELIMa 3.0 dan cari AINS untuk memasukkannya.</p>
+  <div class="card"><div class="top"><small>Rekod NILAM · ChemPriS</small><h3 id="cTajuk"></h3></div><dl id="cDl"></dl></div>
+  <div class="bar">
+    <button class="btn pri" id="dl" style="display:none">Muat turun rekod</button>
+    <button class="btn" data-copy="rec">Salin rekod</button>
+    <a class="btn" href="https://d3.delima.edu.my/landing" target="_blank" rel="noopener">Buka DELIMa 3.0 → AINS</a>
+  </div>
+  <p class="note">Dalam DELIMa 3.0, cari aplikasi <b>AINS</b>, pilih <b>Tambah Bacaan</b>, dan salin setiap ruangan dari kad di atas.</p>
+  <div class="bar"><button class="btn ghost" id="home">⟲ Kembali ke laman utama</button></div>
+</section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const TEMA=["Persahabatan","Keluarga","Alam Sekitar","Haiwan","Kebersihan","Kesihatan","Sains & Teknologi","Sekolah","Patriotisme","Budaya Malaysia","Kejujuran","Tolong-menolong","Lain-lain"];
+const JENIS={"Fiksyen":["Cerita Teladan","Fabel (cerita binatang)","Cerita Rakyat","Pengembaraan","Fantasi","Misteri","Cerita Lucu","Fiksyen Sains"],"Bukan Fiksyen":["Fakta Sains","Info Haiwan","Biografi Tokoh","Sejarah","Panduan / Cara Membuat","Ensiklopedia Mini","Pengetahuan Am"]};
+const BAIKI={"Fiksyen":["Tambah dialog antara watak","Tambah watak baharu","Ubah pengakhiran supaya lebih menarik","Tambah nilai murni yang jelas","Gunakan ayat lebih mudah","Gambar lebih berwarna dan ceria","Tambah unsur kejutan","Tambah satu muka surat lagi"],"Bukan Fiksyen":["Tambah fakta menarik","Tambah gambar berlabel","Gunakan ayat lebih mudah","Tambah soalan kuiz di akhir","Gambar lebih jelas dan berwarna","Tambah petua atau langkah","Tambah glosari perkataan baharu","Tambah satu muka surat lagi"]};
+const LANG={"Bahasa Melayu":"Bahasa Melayu (Malay, Rumi script)","Jawi":"Malay written in Jawi script (tulisan Jawi). All story text and titles must be in Jawi","Bahasa Inggeris":"simple English for primary pupils"};
+const st={jenis:"Fiksyen",bahasa:"Bahasa Melayu",p1:"",p2:"",step:1};
+$("tema").innerHTML=TEMA.map(t=>`<option>${t}</option>`).join('');
+$("tahun").value=new Date().getFullYear();
+
+function fillJenis(){$("jcerita").innerHTML=JENIS[st.jenis].map(t=>`<option>${t}</option>`).join('');
+  $("baiki").innerHTML=BAIKI[st.jenis].map((t,i)=>`<label><input type="checkbox" value="${t}" id="b${i}">${t}</label>`).join('');}
+fillJenis();
+
+document.querySelectorAll('.chips').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));st[g.id]=b.dataset.v;if(g.id==='jenis')fillJenis();save();}));
+$("tema").addEventListener('change',()=>{$("temaLain").style.display=$("tema").value==='Lain-lain'?'block':'none';});
+
+const v=id=>$(id).value.trim();
+const tema=()=>v("tema")==='Lain-lain'?v("temaLain"):v("tema");
+function d1(){return{tajuk:v("tajuk"),tema:tema(),jenis:st.jenis,bahasa:st.bahasa,jc:v("jcerita"),watak:v("watak"),penulis:v("penulis"),tahun:v("tahun"),ms:v("ms")};}
+
+function prompt1(d){
+  const fic=d.jenis==='Fiksyen';
+  return [`Create a ${d.ms}-page illustrated children's ${fic?'storybook':'information book (non-fiction)'} for Malaysian primary school pupils (age 7–12).`,
+  ``,`Title: ${d.tajuk}`,`Theme: ${d.tema}`,`Type: ${d.jc}`,d.watak?`${fic?'Main character':'Main subject'}: ${d.watak}`:'',`Language of all text in the book: ${LANG[d.bahasa]}`,`Author: ${d.penulis}`,`Publisher: ChemPriS`,`Year: ${d.tahun}`,
+  ``,`Instructions:`,`- Page 1 is the front cover showing the title, "${d.penulis}" as author and the publisher name "ChemPriS".`,
+  fic?`- Each page has 2–3 short, simple sentences of the story and ONE bright, colourful illustration.`:`- Each page has 2–3 short, simple facts and ONE clear, colourful illustration with simple labels.`,
+  fic?`- Keep the same character design, clothes and colours on every page (consistent cartoon style).`:`- Use a consistent, friendly illustration style on every page.`,
+  fic?`- The story must have a clear beginning, problem and ending related to the theme "${d.tema}".`:`- Facts must be accurate and suitable for children.`,
+  fic?`- The last page shows the moral value (nilai murni) of the story.`:`- The last page summarises the 3 most important facts.`,
+  `- Malaysian setting and culture where suitable. Child-friendly, no scary or violent content.`,
+  `- Image style: soft cartoon, warm colours, clean background, portrait A4 page.`].filter(x=>x!=='').join('\n');}
+
+function prompt2(d,list,lain){
+  return [`Improve the ${d.jenis==='Fiksyen'?'storybook':'information book'} "${d.tajuk}" that you created earlier.`,
+  `Keep the same title, ${d.jenis==='Fiksyen'?'characters, ':''}illustration style and language (${LANG[d.bahasa]}).`,``,`Improvements to make:`,
+  ...list.map(x=>`- ${x}`),lain?`- ${lain}`:'',``,
+  `Then show the complete book again, page by page, with the updated text and a new illustration for every page. Keep the cover with author "${d.penulis}", publisher "ChemPriS" and year ${d.tahun}.`].filter((x,i,a)=>!(x===''&&a[i-1]==='')).join('\n');}
+
+$("gen1").addEventListener('click',()=>{const d=d1();const miss=[];
+  if(!d.tajuk)miss.push('tajuk');if(!d.tema)miss.push('tema');if(!d.penulis)miss.push('penulis');if(!/^\d{4}$/.test(d.tahun))miss.push('tahun terbit');
+  $("e1").textContent=miss.length?'Sila isi: '+miss.join(', ')+'.':'';if(miss.length)return;
+  st.p1=prompt1(d);$("p1").textContent=st.p1;$("p1box").classList.add('on');$("n1bar").style.display='flex';save();$("p1box").scrollIntoView({behavior:'smooth',block:'nearest'});});
+
+$("gen2").addEventListener('click',()=>{const d=d1();const list=[...$("baiki").querySelectorAll('input:checked')].map(x=>x.value);const lain=v("baikiLain");
+  $("e2").textContent=(!list.length&&!lain)?'Pilih sekurang-kurangnya satu penambahbaikan atau tulis cadangan sendiri.':'';if(!list.length&&!lain)return;
+  st.p2=prompt2(d,list,lain);$("p2").textContent=st.p2;$("p2box").classList.add('on');$("n2bar").style.display='flex';save();$("p2box").scrollIntoView({behavior:'smooth',block:'nearest'});});
+
+function prefill(){const d=d1();
+  if(!v("aTajuk"))$("aTajuk").value=d.tajuk;if(!v("aPenulis"))$("aPenulis").value=d.penulis;if(!v("aTahun"))$("aTahun").value=d.tahun;
+  if(!v("aMs"))$("aMs").value=d.ms;$("aKat").value=d.jenis;$("aBahasa").value=d.bahasa;
+  const w=d.watak||(d.jenis==='Fiksyen'?'watak utama':'topik buku');
+  $("egR").textContent=d.jenis==='Fiksyen'?`Contoh permulaan: “Buku ini mengisahkan ${w} yang tinggal di… Pada suatu hari, … Akhirnya, …”`:`Contoh permulaan: “Buku ini menerangkan tentang ${w}. Antara fakta menarik ialah… Selain itu, … Kesimpulannya, …”`;
+  $("egP").textContent=`Contoh: “Kita hendaklah ${d.tema==='Persahabatan'?'sentiasa membantu rakan':'mengamalkan sikap yang baik'} ketika di rumah dan di sekolah supaya hidup kita lebih aman dan bahagia.”`;}
+
+const wc=s=>s.trim().split(/\s+/).filter(Boolean).length;
+function counts(){const r=wc($("rumusan").value),p=wc($("pengajaran").value);
+  $("cR").textContent=`${r} patah perkataan · ${r>20?'cukup ✓':'perlu lebih 20'}`;$("cR").classList.toggle('ok',r>20);
+  $("cP").textContent=`${p} patah perkataan · ${p>10?'cukup ✓':'perlu lebih 10'}`;$("cP").classList.toggle('ok',p>10);return r>20&&p>10;}
+["rumusan","pengajaran"].forEach(id=>$(id).addEventListener('input',()=>{counts();save();}));
+
+function rec(){return{Tajuk:v("aTajuk"),"Muka surat":v("aMs"),Penulis:v("aPenulis"),"Tahun terbit":v("aTahun"),Penerbit:"ChemPriS",Kategori:v("aKat"),Bahasa:v("aBahasa"),Rumusan:v("rumusan"),Pengajaran:v("pengajaran")};}
+function recText(){const r=rec();return'REKOD NILAM\n\n'+Object.entries(r).map(([k,x])=>`${k}: ${x}`).join('\n');}
+
+$("siap").addEventListener('click',()=>{const r=rec();const miss=["Tajuk","Muka surat","Penulis","Tahun terbit"].filter(k=>!r[k]);
+  let msg=miss.length?'Sila isi: '+miss.join(', ').toLowerCase()+'. ':'';
+  if(!counts())msg+='Rumusan mesti lebih 20 patah perkataan dan pengajaran lebih 10 patah perkataan.';
+  $("e3").textContent=msg;if(msg)return;
+  $("cTajuk").textContent=r.Tajuk;const dl=$("cDl");dl.textContent='';
+  Object.entries(r).filter(([k])=>k!=='Tajuk').forEach(([k,x])=>{const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=x;dl.append(dt,dd);});
+  go(4);});
+
+function go(n){st.step=n;if(n===3)prefill();
+  document.querySelectorAll('section').forEach((s,i)=>s.classList.toggle('on',i===n-1));
+  document.querySelectorAll('#steps li').forEach((l,i)=>{l.className=i===n-1?'on':i<n-1?'done':'';});
+  window.scrollTo({top:0,behavior:'smooth'});save();}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(+g.dataset.go);
+  const c=e.target.closest('[data-copy]');if(c){const k=c.dataset.copy;const t=k==='rec'?recText():st[k];copy(t);}});
+
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800);}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Disalin ✓');}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');toast('Disalin ✓');}catch(_){toast('Tidak dapat menyalin');}a.remove();}}
+
+let downloads=null;
+const inClaude=!!(window.claude&&window.claude.use);
+if(!inClaude)$("dl").style.display='';
+if(inClaude)(async()=>{try{downloads=await window.claude.use("downloads");}catch(e){downloads=null;}if(downloads)$("dl").style.display='';})();
+$("dl").addEventListener('click',async()=>{const name='NILAM-'+((v("aTajuk")||'buku').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').slice(0,40)||'buku')+'.txt';
+  if(downloads){try{await downloads.save({filename:name,data:recText()});toast('Fail dimuat turun ✓');}catch(e){toast('Muat turun dibatalkan');}return;}
+  try{const url=URL.createObjectURL(new Blob([recText()],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Fail dimuat turun ✓');}catch(e){toast('Tidak dapat muat turun');}});
+
+const IDS=["tajuk","tema","temaLain","watak","penulis","tahun","ms","baikiLain","aTajuk","aMs","aPenulis","aTahun","aKat","aBahasa","rumusan","pengajaran"];
+function save(){try{const o={st};IDS.forEach(id=>o[id]=$(id).value);localStorage.setItem('nilamStudio',JSON.stringify(o));}catch(e){}}
+IDS.forEach(id=>$(id).addEventListener('change',save));
+
+$("home").addEventListener('click',()=>{IDS.forEach(id=>$(id).value='');$("tema").selectedIndex=0;$("temaLain").style.display='none';$("tahun").value=new Date().getFullYear();$("ms").value='6';
+  st.jenis='Fiksyen';st.bahasa='Bahasa Melayu';st.p1=st.p2='';
+  document.querySelectorAll('.chips').forEach(g=>g.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===0)));fillJenis();
+  ["p1box","p2box"].forEach(id=>$(id).classList.remove('on'));["n1bar","n2bar"].forEach(id=>$(id).style.display='none');["e1","e2","e3"].forEach(id=>$(id).textContent='');
+  counts();try{localStorage.removeItem('nilamStudio');}catch(e){}go(1);});
+
+counts();
+}
+</script>
+</body>
+</html>
